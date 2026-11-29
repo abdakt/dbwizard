@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Veritabanı Seçim Sihirbazı</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#eaf0f5;--sf:#fff;--ink:#10243e;--mut:#53657a;--ac:#0e7c86;--acs:#d9f0f2;--am:#b8620b;--ams:#fbeedd;--ln:#cbd6e2;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1622;--sf:#132133;--ink:#e6eef7;--mut:#93a5b8;--ac:#36c2ce;--acs:#12373f;--am:#f0a24b;--ams:#3a2a14;--ln:#28405a;--on:#06222a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1622;--sf:#132133;--ink:#e6eef7;--mut:#93a5b8;--ac:#36c2ce;--acs:#12373f;--am:#f0a24b;--ams:#3a2a14;--ln:#28405a;--on:#06222a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3,h4{font-family:"Bricolage Grotesque","Source Sans 3",system-ui,sans-serif;line-height:1.15;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 18px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+header b{font:700 18px "Bricolage Grotesque",sans-serif}
+button{font:inherit;cursor:pointer}
+.ghost{background:none;border:1px solid var(--ln);color:var(--ink);border-radius:8px;padding:6px 12px}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:18px}
+.steps button{border:0;background:none;padding:0;text-align:left;color:var(--mut);font-size:14px}
+.steps i{display:block;height:6px;border-radius:3px;background:var(--ln);margin-bottom:6px}
+.steps .on{color:var(--ink);font-weight:600}.steps .on i,.steps .done i{background:var(--ac)}
+.steps button:disabled{cursor:default}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.steps span{display:none}}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:26px}
+.card h2{font-size:clamp(23px,4vw,32px);margin-bottom:10px}
+.crit{margin:0 0 4px;color:var(--ac);font-weight:600}
+.crit span{color:var(--mut);font-weight:400}
+.hint{color:var(--mut);margin:0 0 18px}
+details{margin:0 0 18px;color:var(--mut);font-size:16px}
+summary{cursor:pointer;color:var(--ink);font-weight:600}
+.opts{display:grid;gap:8px;margin-bottom:22px}
+.opt{position:relative;display:block;border:1px solid var(--ln);border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--sf)}
+.opt input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.opt b{font-weight:600}
+.opt small{display:block;color:var(--mut);font-size:15px;line-height:1.35}
+.opt:has(input:checked){border-color:var(--ac);background:var(--acs);box-shadow:inset 0 0 0 1px var(--ac)}
+.opt:has(input:focus-visible){outline:3px solid var(--ac);outline-offset:2px}
+.nav{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.btn{background:var(--ac);color:var(--on);border:0;border-radius:10px;padding:11px 22px;font-weight:600}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sec{background:none;color:var(--ink);border:1px solid var(--ln)}
+.btn:focus-visible,.ghost:focus-visible,.steps button:focus-visible,summary:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+aside{position:sticky;top:12px}
+aside h3{font-size:17px;margin-bottom:10px}
+.core{font:700 26px "Bricolage Grotesque",sans-serif;color:var(--ac);margin:0 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.chip{border:1px solid var(--ln);border-radius:20px;padding:2px 10px;font-size:14px}
+.chip.m{color:var(--mut);border-style:dashed}
+.sm{color:var(--mut);font-size:14px;margin:0 0 4px}
+.log{font-size:14px;color:var(--mut);margin:0;padding-left:18px}.log li{margin-bottom:6px}
+.lst{padding-left:20px;margin:12px 0 22px}
+.lst li{margin-bottom:4px}
+.res h3{font-size:20px;margin:26px 0 10px}
+.big{border-left:5px solid var(--ac);padding:4px 0 4px 16px}
+.big .core{font-size:clamp(30px,6vw,44px)}
+.eng{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.eng span{background:var(--acs);border-radius:8px;padding:3px 10px;font-weight:600;font-size:15px}
+.eng span.pf{outline:2px solid var(--ac)}
+.eng em{font-style:normal;font-weight:400;color:var(--mut);font-size:13px;margin-left:5px}
+.tk{background:var(--ams);border-radius:10px;padding:12px 16px;margin:12px 0}
+.tk b{color:var(--am)}
+.pl{border:1px solid var(--ln);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.pl h4{margin:0 0 4px;font-size:18px}
+.nt{padding:9px 14px;border-radius:10px;background:var(--bg);margin-bottom:8px;border-left:4px solid var(--ac)}
+.nt.w{border-left-color:var(--am)}
+.rule{border:2px solid var(--ac);border-radius:12px;padding:12px 16px;margin:18px 0;font-weight:600}
+.cs{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cs button{background:none;border:0;color:var(--ac);text-decoration:underline;padding:0}
+.ir,.mt{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--ln);border-radius:10px;padding:8px 14px;margin-bottom:8px}
+.ir small,.mt small{color:var(--mut);display:block;font-size:14px}
+.mt.top{border-color:var(--ac);background:var(--acs)}
+.pc{font-weight:700;color:var(--ac);white-space:nowrap}
+.ir button,.qa button{border:1px solid var(--ln);background:none;color:var(--ink);border-radius:8px;padding:3px 10px}
+.qa{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 18px}
+.fm{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:8px 0}
+.fm input,.fm select,textarea{font:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;width:100%}
+textarea{min-height:90px}
+.xc{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0}
+input:focus-visible,select:focus-visible,textarea:focus-visible,.ir button:focus-visible,.qa button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+header span{display:flex;gap:8px;flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(5px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><b>Veritabanı Seçim Sihirbazı</b><span><button class="ghost" id="hi">Kurum envanteri (0)</button><button class="ghost" id="th" aria-label="Temayı değiştir">Tema</button></span></header>
+<div id="app"></div>
+</div>
+<script>
+const C={
+rel:{n:"İlişkisel",g:"İşlem bütünlüğü ve karmaşık sorgu",t:"Şema değişimi ve yatay yazma sınırı",e:[["PostgreSQL","oss"],["MySQL","oss"],["Microsoft SQL Server","com"],["Oracle","com"]]},
+dist:{n:"Dağıtık SQL",g:"Küresel, çok bölgeli ACID",t:"Ağ gecikmesi (latency) maliyeti",e:[["CockroachDB","mgd"],["TiDB","oss"]]},
+doc:{n:"Doküman",g:"Değişken yapılı ürün ve profil verisi",t:"Çok belgeli işlemler karmaşıklaşır",e:[["MongoDB","oss"],["Couchbase","com"]]},
+multi:{n:"Çok Modelli",g:"Tek motorda birden çok veri modeli",t:"Her modelde uzman motor kadar derin değildir",e:[["Cosmos DB","mgd"]]},
+kv:{n:"Anahtar-Değer",g:"Oturum, sepet ve nokta okuma",t:"Sorgu esnekliği anahtarla sınırlı",e:[["DynamoDB","mgd"],["Redis","oss"]]},
+mem:{n:"Bellek İçi",g:"Milisaniye altı erişim, önbellek, liderlik tabloları",t:"Kalıcı tek doğruluk kaynağı olarak uygun değil",e:[["Redis","oss"],["Valkey","oss"]]},
+wide:{n:"Geniş Sütunlu",g:"Yüksek hacimli yazma ve zaman sıralı olay",t:"Sorgular tabloya göre modellenir",e:[["Cassandra","oss"],["ScyllaDB","oss"]]},
+ts:{n:"Zaman Serisi",g:"Telemetri, metrik ve IoT akışı",t:"Genel amaçlı işlemler için değil",e:[["TimescaleDB","oss"],["InfluxDB","oss"]]},
+olap:{n:"Analitik (OLAP)",g:"Toplu agregasyon, BI ve raporlama",t:"Tekil satır güncellemesi (OLTP) zayıf",e:[["ClickHouse","oss"],["Snowflake","mgd"]]},
+search:{n:"Arama Motoru",g:"Tam metin arama ve log analizi",t:"Tek doğruluk kaynağı olmamalı",e:[["OpenSearch","oss"],["Elasticsearch","oss"]]},
+graph:{n:"Graf",g:"Öneri, dolandırıcılık tespiti ve yol bulma",t:"Toplu analitik tarama için uygun değil",e:[["Neo4j","oss"],["Neptune","mgd"]]},
+vec:{n:"Vektör",g:"LLM/RAG ve anlamsal benzerlik araması",t:"Tek doğruluk kaynağı olmamalı",e:[["Qdrant","oss"]]}};
+const ALL=Object.keys(C),TAG={oss:"açık kaynak",mgd:"yönetilen",com:"ticari"};
+const FIT={rel:{dist:80,multi:55,doc:45,wide:15,kv:15},dist:{rel:70,multi:40},doc:{multi:70,rel:60,kv:30},multi:{doc:60,rel:50},kv:{mem:60,doc:60,multi:60,wide:55,rel:40},mem:{kv:70,doc:30},wide:{kv:55,dist:50,doc:45,ts:40},ts:{wide:65,olap:55,rel:45,kv:30},olap:{wide:40,rel:40,ts:40,multi:30},search:{doc:40,vec:35,rel:30},graph:{multi:60,rel:35},vec:{search:55,rel:50,doc:50,multi:45}};
+const fit=(it,X)=>{let b=it.c===X?100:(FIT[X][it.c]||0);for(const x of it.x||[])b=Math.max(b,x===X?85:Math.round(.85*(FIT[X][x]||0)));return b};
+const clean=s=>String(s==null?"":s).replace(/[<>&"]/g,"").slice(0,80);
+let nid=Date.now();
+const norm=it=>({id:++nid,n:clean(it.n),c:it.c,x:(it.x||[]).filter(k=>C[k]&&k!==it.c),t:TAG[it.t]?it.t:"",d:clean(it.d||"")});
+let inv=[];try{inv=JSON.parse(localStorage.getItem("dbwiz_inv")||"[]").filter(i=>i&&i.n&&C[i.c]).map(norm)}catch(_){}
+const sv=()=>{try{localStorage.setItem("dbwiz_inv",JSON.stringify(inv))}catch(_){}};
+const QUICK=ALL.flatMap(k=>C[k].e.map(x=>[x[0],k,x[1]]));
+const lab=f=>f>=90?"Tam eşleşme":f>=70?"Güçlü eşleşme":f>=50?"Kabul edilebilir, takas var":"Zayıf eşleşme";
+function pick(X,pe){return inv.map(it=>{const f=fit(it,X);return{it,f,s:f+(it.t&&it.t===pe?4:0)}}).filter(m=>m.f>0).sort((a,b)=>b.s-a.s)}
+function mapIn(r){const cov=it=>r.poly.filter(p=>fit(it,p)>=55).length;
+ const cm=pick(r.core,r.pe).map(m=>({...m,s:m.s+3*cov(m.it)})).sort((a,b)=>b.s-a.s),core=cm[0];
+ return{cm,core,rows:r.poly.map(p=>({p,ms:pick(p,r.pe),same:!!core&&fit(core.it,p)>=55}))}}
+const CR=[["Erişim deseni","En sık ve en pahalı sorgu nedir?"],["Tutarlılık","Hangi işlem atomik olmalı?"],["Performans","p95/p99 ve throughput hedefi nedir?"],["Ölçek","Veri ve trafik nasıl büyür?"],["Operasyon","Ekip bunu güvenle işletebilir mi?"],["Maliyet","Beş yıllık TCO nedir?"]];
+const wl=e=>{const s=[e.w1b,e.w2b,e.w3b,e.w4b,e.w5==="yes"?"olap":0,...(e.w6||[])].filter(Boolean);return ALL.filter(i=>s.includes(i))};
+const Q=[
+{c:0,id:"sc",q:"Öneriler hangi kapsamdan seçilsin?",why:"Kurum envanterinizdeki veritabanlarıyla çalışırsanız öneri yalnızca bu listeden, en iyi eşleşmelere göre verilir. Karşılığı bulunmayan ihtiyaçlar ayrıca belirtilir.",o:["all|Tüm veritabanları|Sektördeki seçeneklerin tamamından önerilir","in|Sadece kurum içi olanlardan seç|Envanterde hazır bulunan veritabanlarından en iyi eşleşmeler önerilir"],if:()=>inv.length>0},
+{c:1,id:"w1",q:"Verileriniz birbirine bağlı mı ve tutarlılık kritik mi?",why:"İşlem bütünlüğü ve karmaşık sorgu ilişkisel ailenin gücüdür. Her soruya evet ya da hayır diyoruz; ilk evetler çekirdek depoyu, diğerleri polyglot adaylarını gösterir.",o:["yes|Evet|Sipariş, hesap, stok gibi birbirine bağlı kayıtlar","no|Hayır|Bu belirleyici değil"]},
+{c:1,id:"w1b",q:"Bu veri nerede yazılıp okunacak?",o:["rel|Tek bölge, tek sunucuya sığar|Çoğu proje için ilk adım","dist|Küresel, çok bölgeli|Birden çok bölgede aynı anda ACID gerekir"],if:e=>e.w1==="yes"},
+{c:1,id:"w2",q:"Verinin yapısı esnek ya da değişken mi?",why:"Esnek şema doküman depoların gücüdür; bedeli çok belgeli işlemlerin karmaşıklaşmasıdır.",o:["yes|Evet|Alanlar kayıttan kayda değişiyor ya da sık değişecek","no|Hayır|Şema oturmuş"]},
+{c:1,id:"w2b",q:"Bu esneklik nereden geliyor?",o:["doc|Şema sık değişiyor|Kategoriye göre değişen ürün özellikleri, profiller","multi|Birden çok veri modeli gerekiyor|Doküman, graf ve anahtar-değer tek motorda"],if:e=>e.w2==="yes"},
+{c:1,id:"w3",q:"Erişim anahtarla ve çok hızlı mı olmalı?",why:"Anahtar erişimi hızlıdır ama sorgu esnekliği anahtarla sınırlıdır.",o:["yes|Evet|Oturum, sepet, hız sınırlama gibi nokta okumalar","no|Hayır"]},
+{c:1,id:"w3b",q:"Bu veri kalıcı olmalı mı?",o:["kv|Kalıcı anahtar erişimi|Veri kaybı olmamalı","mem|Milisaniye altı, önbellek|Yeniden üretilebilir, geçici veri"],if:e=>e.w3==="yes"},
+{c:1,id:"w4",q:"Yazma hacmi veya zaman akışı baskın mı?",why:"Yüksek yazma ve zaman sıralı veri genel amaçlı depoları zorlar; ayrı bir depo gerekebilir.",o:["yes|Evet|Sürekli akan olay, log ya da metrik","no|Hayır"]},
+{c:1,id:"w4b",q:"Hangi tür akış?",o:["wide|Yüksek hacimli olay yazımı|Mesajlaşma, loglar, olay akışı","ts|Zaman damgalı metrik|Telemetri, IoT, izleme"],if:e=>e.w4==="yes"},
+{c:1,id:"w5",q:"Asıl ihtiyaç veriyi toplu analiz etmek mi?",why:"Toplu agregasyon sütunlu analitik depoların işidir; tekil satır güncellemesinde zayıftırlar.",o:["yes|Evet|Raporlama, BI, geçmişe dönük analiz","no|Hayır"]},
+{c:1,id:"w5b",q:"Analizler hangi veri üzerinde çalışacak?",o:["sep|Ayrı bir analitik kopyada çalışabilir|İşlem yükünü etkilemez","live|Canlı işlem verisi üzerinde gerekir|Anlık sonuç gerekiyor"],if:e=>e.w5==="yes"},
+{c:1,id:"w6",t:"m",q:"Arama, bağlantı ya da benzerlik ihtiyacınız var mı?",why:"Bunlar uzmanlaşmış depolar gerektirir. Hiçbiri yoksa seçmeden devam edin.",o:["search|Metin arama|Yazım hatası toleranslı arama, filtreleme","graph|Bağlantı analizi|Öneri, dolandırıcılık halkaları, yol bulma","vec|Anlamsal benzerlik|Embedding, LLM/RAG"]},
+{c:1,id:"w7",q:"Bunlardan hangisi en sık ve en pahalı sorgunuz?",why:"Çekirdek depo, en sık ve en pahalı iş yükünüze göre seçilir; diğerleri onu besleyen katmanlar olur.",o:e=>wl(e).map(i=>[i,C[i].n,C[i].g]),if:e=>wl(e).length>1},
+{c:2,id:"k1",t:"m",q:"Hangi işlemlerde veri kaybına veya yanlışlığa tahammülünüz yok?",why:"ACID; atomiklik, tutarlılık, izolasyon ve dayanıklılık garantisidir. Hiçbiri seçili değilse tutarlılık gevşek olabilir (beğeni sayacı, telemetri).",o:["pay|Para ve ödeme","stk|Stok düşümü","sip|Sipariş kaydı","kim|Kimlik ve yetki"]},
+{c:2,id:"k2",q:"Ağ bölünmesi olursa ne olmalı?",why:"Güçlü tutarlılığın (CP) bedeli, bölünmede gecikme ya da yazma reddidir.",o:["cp|Yazma reddedilsin ya da gecikse de veri doğru kalsın (CP)","ap|Yazma kabul edilmeye devam etsin; geçici çelişki olabilir (AP)"],if:e=>(e.k1||[]).length>0},
+{c:2,id:"k3",q:"Okuyucu bir süre eski veri görürse sorun olur mu?",why:"Nihai tutarlılıkta replikasyon gecikmesi süresince eski veri okunabilir.",o:["ok|Saniyeler içinde güncellenmesi yeterli","no|Hiçbir zaman eski veri görmemeli"],if:e=>!(e.k1||[]).length||e.k2==="ap"},
+{c:2,id:"k4",q:"Tek işlemde birden çok kayıt veya tablo birlikte değişiyor mu?",why:"Çok kayıtlı işlemler ilişkisel ve dağıtık SQL motorlarında kolaydır; doküman ve anahtar-değer depolarda zorlaşır.",o:["sik|Evet, sık|Ör. sipariş, stok ve ödeme birlikte","seyrek|Nadiren","hayir|Hayır|Tek kayıtlık işlemler"]},
+{c:2,id:"k5",q:"Çakışan yazmaları uygulama katmanında çözebilir misiniz?",why:"BASE depolarda çakışma çözümü (conflict resolution) uygulamaya düşer.",o:["yes|Evet, çözebiliriz","no|Hayır, bu yükü almak istemeyiz"],if:e=>e.k2==="ap"||e.k3==="ok"},
+{c:3,id:"p1",q:"Yük karakteriniz nedir?",why:"Okuma ağırlıklı yüklerde en sık sorgunun gecikmesi, yazma yoğun yüklerde sürdürülebilir throughput belirleyicidir.",o:["read|Okuma ağırlıklı","write|Yazma yoğun","bal|Dengeli"]},
+{c:3,id:"p2",q:"En sık sorgunun p99 gecikme hedefi nedir?",why:"p99 = 800 ms ise 100 istekten biri daha yavaştır. Ortalama yanıltır; hedefi iş gereksiniminden SLO olarak yazın.",o:["10|10 ms altı","100|100 ms altı","1000|1 saniye altı","slow|Saniyeler yeter|Raporlama, toplu işlem"]},
+{c:3,id:"p3",q:"Tepe noktada saniyede kaç istek bekliyorsunuz?",why:"Throughput, saniyede işlenen istek sayısıdır. İstek hızını, okuma/yazma oranını ve veri hacmini aralık olarak tahmin edin.",o:["lo|1.000’e kadar","mid|1.000–50.000","hi|50.000’den fazla"]},
+{c:3,id:"p4",q:"Düğüm kaybında failover süresi ne olmalı?",why:"Hata anı da performansın parçasıdır: düğüm kaybı ve failover süresini ölçün.",o:["sec|Saniyeler içinde otomatik","min|Dakikalar tolere edilir","man|Manuel müdahale kabul"]},
+{c:3,id:"p5",q:"Raporlama veya analitik ihtiyacınız var mı?",why:"Analitik raporlar işlem yükünden ayrılmalıdır; aksi halde canlı sistemi yavaşlatır.",o:["yes|Evet","no|Hayır"],if:e=>e.w5!=="yes"&&e.p2==="slow"},
+{c:3,id:"p6",q:"Bu hedefleri ölçtünüz mü?",why:"p95/p99 hedefi prototipte ölçülmeden üretim kararı verilmemelidir.",o:["done|Prototipte ölçtüm","est|Tahmine dayanıyor","none|Henüz bilmiyorum"]},
+{c:4,id:"s1",q:"Bugünkü veri hacminiz ne kadar?",o:["s|100 GB’a kadar","m|100 GB – 5 TB","l|5 TB’tan fazla"]},
+{c:4,id:"s2",q:"Üç–beş yıl içinde veri ve trafik kaç kat büyür?",why:"Dikey ölçek (daha güçlü sunucu) en basit yoldur ama fiziksel tavanı vardır. Yatay ölçek (sharding) tavanı kaldırır, rebalancing maliyeti getirir.",o:["low|10 kata kadar|Dikey ölçek yeter","mid|10–100 kat","high|100 kattan fazla|Yatay ölçek gerekebilir"]},
+{c:4,id:"s3",q:"Büyüme neyde yoğunlaşıyor?",o:["data|Veri hacminde","rps|İstek hızında","both|İkisinde de"],if:e=>e.s2!=="low"},
+{c:4,id:"s4",q:"Tek sunucunun sınırını ölçtünüz mü?",why:"Çoğu projede ilk adım dikey ölçektir; sınırı ölçerek belirleyin.",o:["near|Ölçtüm, sınıra yakınız","ok|Ölçtüm, yeterli","no|Ölçmedim"],if:e=>e.s2!=="low"&&rec(e).core==="rel"},
+{c:4,id:"s5",q:"Yazan sistemleriniz ve kullanıcılarınız nerede?",why:"Çok bölgeli yazma, Dağıtık SQL’in asıl nedenidir.",o:["one|Tek bölge","read|Çok bölgeden okuma, yazma tek bölgede","write|Çok bölgeden yazma"],if:e=>e.w1b!=="dist"},
+{c:4,id:"s6",q:"Eski veriye ne yapacaksınız?",why:"TTL ve arşivle büyümeyi sınırlayın; silme kuralları KVKK/GDPR ile uyumlu olmalı.",o:["keep|Hepsini saklarız","roll|Özetleyip arşivleriz|Ham veri 7–30 gün, özet 6–24 ay","ttl|Süre dolunca sileriz (TTL)"]},
+{c:5,id:"o1",q:"Ekibinizin en güçlü olduğu alan nedir?",why:"Ekibin işletebileceği teknoloji, teorik olarak en iyi teknolojiden daha değerlidir.",o:["sql|SQL ve ilişkisel veritabanları","nosql|NoSQL ve dağıtık sistemler","cloud|Bulut yönetilen servisler","none|Belirgin bir alan yok"]},
+{c:5,id:"o2",q:"7/24 nöbet ve olay yönetimi yapabilir misiniz?",why:"Alarmlara müdahale edecek nöbet yetkinliği ekipte olmalı. Yoksa yönetilen servisi değerlendirin.",o:["full|Evet, tam kapasite","part|Kısmen|Bir ek depoyu işletebiliriz","none|Hayır|Yönetilen servis tercih ederiz"]},
+{c:5,id:"o3",q:"Felaket anında ne kadar veri kaybı kabul edilebilir?",o:["zero|Hiç|Senkron replikasyon gerekir","min|Dakikalar","hour|Saatler ya da günler"]},
+{c:5,id:"o4",q:"Yükseltmeler sırasında kesinti kabul edilir mi?",o:["zero|Hayır, sıfır kesinti şart","win|Evet, planlı bakım penceremiz var"]},
+{c:5,id:"o5",t:"m",q:"Güvenlik ve uyum gereksinimleriniz neler?",why:"Şifreleme, RBAC, denetim izi ve veri yerleşimi gereksinimlerini baştan doğrulayın.",o:["enc|Şifreleme","rbac|Rol tabanlı erişim (RBAC)","audit|Denetim izi","loc|Veri yerleşimi (KVKK/GDPR)"]},
+{c:5,id:"o6",q:"Yedekten geri yüklemeyi test ediyor musunuz?",why:"Geri yüklemesi test edilmemiş veritabanı güvenli sayılmaz.",o:["yes|Evet, düzenli tatbikat yapıyoruz","no|Hayır, henüz test etmedik"]},
+{c:6,id:"m1",q:"Hangi servis modelini tercih edersiniz?",why:"Lisans maliyetin yalnızca görünen kısmıdır; açık kaynak, ticari lisans ve yönetilen servisin toplam maliyeti farklı işler.",o:["oss|Açık kaynak, kendimiz işletiriz","mgd|Yönetilen servis","com|Ticari lisans olabilir"]},
+{c:6,id:"m2",q:"Bütçe baskınız ne kadar?",o:["low|Sıkı","mid|Orta","flex|Esnek"]},
+{c:6,id:"m3",q:"Ek depoların işletme maliyetini karşılayabilir misiniz?",why:"Her yeni depo izleme, yedekleme ve yetkilendirme yükünü çoğaltır. Bedeli karşılanamıyorsa ikinci depo eklenmez.",o:["yes|Evet","no|Hayır, mümkün olduğunca tek depo"],if:e=>{const r=rec(e);return r.poly.length+r.def.length>0}},
+{c:6,id:"m4",q:"Başka bir motora geçiş (çıkış) maliyeti sizin için ne kadar önemli?",why:"Çıkış maliyeti, beş yıllık TCO’nun gizli kalemidir.",o:["hi|Çok önemli, kilitlenmek istemiyoruz","lo|Önemli değil"]}];
+
+function vis(a){const e={},out=[];for(const q of Q){if(!q.if||q.if(e)){out.push(q);if(a[q.id]!==undefined)e[q.id]=a[q.id]}}return{out,e}}
+
+function rec(e){
+ const n=[],W=wl(e),F=e.k1||[],has=x=>(e.o5||[]).includes(x),why={};
+ const none=!W.length;let core=W.includes(e.w7)?e.w7:W[0]||"rel",poly=[],cw="Seçtiğiniz baskın iş yükü: "+C[core].n;
+ const reg=e.w1b==="dist"||e.s5==="write";
+ const sw=(to,m,c)=>{const o=core;core=to;cw=m;n.push([c,"w",m])};
+ if(none){cw="Belirgin bir iş yükü seçmediniz; genel amaçlı İlişkisel ile başlayın.";n.push([1,"i",cw])}
+ const strict=(F.length>0&&e.k2!=="ap")||e.k3==="no";
+ if(F.length&&e.k2==="ap")n.push([2,"w","Kritik işlemler için AP seçtiniz; ödeme ve stok gibi kayıtlar çelişkiyi kaldırmaz. Çekirdek işlemleri CP tutun, AP’yi yalnızca türetilmiş akışlarda kullanın."]);
+ if(["rel","dist"].includes(core)===false&&(strict||e.k4==="sik")){const o=core;sw(reg?"dist":"rel",(strict?"Güçlü tutarlılık gerektiren işlemleriniz var":"İşlemleriniz sık sık birden çok kaydı birlikte değiştiriyor")+"; çekirdek veri "+C[reg?"dist":"rel"].n+" olmalı, "+C[o].n+" ondan türetilen katman olur.",2);if(o!==core)W.includes(o)||W.push(o)}
+ if(core==="rel"&&reg)sw("dist","Çok bölgeden yazma gerekiyor; çekirdek için Dağıtık SQL (küresel ACID) uygun.",4);
+ else if(core==="dist"&&!reg&&e.s2==="low")sw("rel","Tek bölge ve düşük büyüme: Dağıtık SQL ağ gecikmesi maliyeti getirir; İlişkisel daha basit.",4);
+ else if(core==="rel"&&e.s2==="high"){
+  if(e.p1==="write"||e.p3==="hi"||e.s4==="near")sw("dist","Yazma yoğun ya da tek sunucu sınırına yakın olduğunuz için yatay ölçek gerekir; çekirdek için Dağıtık SQL’i değerlendirin.",4);
+  else n.push([4,"i","Önce dikey ölçekle başlayın ve tek sunucunun sınırını ölçün; yatay yazma gerekirse Dağıtık SQL’e geçin."])}
+ const ad=(id,m)=>{if(id!==core&&!poly.includes(id)){poly.push(id);why[id]=m}};
+ W.forEach(i=>ad(i,"Erişim deseninizde seçtiğiniz iş yükü."));
+ if(e.p2==="10")ad("mem","10 ms altı hedef için bellek içi katman gerekir.");
+ if(e.p3==="hi"&&e.p1==="write"&&!strict)ad("wide","50.000+ istek/sn yazma ve gevşek tutarlılık için geniş sütunlu depo uygundur.");
+ if(e.p5==="yes")ad("olap","Analitik raporları işlem yükünden ayırın.");
+ if(e.w5b==="live")n.push([1,"w","Canlı işlem verisi üzerinde analiz işlem yükünü yavaşlatır; mümkünse analitik kopya kullanın."]);
+ if((e.w6||[]).includes("vec")&&(e.w6||[]).includes("search"))n.push([1,"i","Vektör ve anahtar kelime aramayı birleştirmek (hibrit arama), yalnızca vektör aramaya göre doğruluğu artırır."]);
+ if(e.k5==="no")n.push([2,"w","Uygulamada çakışma çözümü yazmak istemiyorsanız BASE/AP depolar risklidir; mümkünse güçlü tutarlılıklı depo kullanın."]);
+ if(e.k3==="no"&&!F.length)n.push([2,"i","Sıfır bayatlık hedefi güçlü tutarlılık demektir."]);
+ if(e.p4==="sec")n.push([3,"i","Saniyeler içinde failover için çok düğümlü küme ya da yönetilen servis gerekir; düğüm kaybı testi yapın."]);
+ if(e.p6!=="done"&&e.p6)n.push([3,"w","Hedefleriniz ölçülmedi. En sık ve en pahalı sorguyu üretim boyutunda veriyle prototipte test etmeden üretim kararı vermeyin."]);
+ if(e.s2==="high"&&e.s3==="data")n.push([4,"i","Büyüme veri hacminde: depolama maliyeti ve yaşam döngüsü politikası kritik."]);
+ if(e.s5==="read")n.push([4,"i","Çok bölgeden okuma için okuma replikaları yeterli olabilir; yazma tek bölgede kalır."]);
+ if(e.s6==="roll")n.push([4,"i","Rollup: 1 sn veriyi 1 dk ve 1 saatlik özetlere indirin; ham veri 7–30 gün, özet 6–24 ay, arşiv yasal süre kadar."]);
+ if(e.s6==="ttl"||e.s6==="roll")n.push([4,"i","Silme ve saklama kuralları KVKK/GDPR ile uyumlu olmalı."]);
+ if(e.o1==="sql"&&!["rel","dist"].includes(core))n.push([5,"i","Ekibiniz SQL’de güçlü; "+C[core].n+" için öğrenme ve işletme maliyetini hesaba katın."]);
+ if(e.o3==="zero")n.push([5,"i","Sıfır veri kaybı için senkron replikasyon ve çok bölgeli yedek gerekir."]);
+ if(e.o4==="zero")n.push([5,"i","Sıfır kesintili yükseltme ve geri dönüş planı gerekir; göçte çift yazma yapın, kesim anında veri farkını izleyin."]);
+ if(has("loc"))n.push([5,"i","Veri yerleşimi: motorun ve yönetilen servisin bölge seçeneklerini baştan doğrulayın."]);
+ if(["enc","rbac","audit"].some(has))n.push([5,"i","Şifreleme, RBAC ve denetim izi gereksinimlerini aday motorlarda doğrulayın."]);
+ if(e.o6==="no")n.push([5,"w","Geri yüklemesi test edilmemiş veritabanı güvenli sayılmaz; yedekten geri yükleme ve felaket kurtarma tatbikatı planlayın."]);
+ if(reg)n.push([6,"i","Çok bölgeli mimaride bölgeler arası veri transferi (egress) maliyetini hesaba katın."]);
+ if(e.m4==="hi")n.push([6,"i","Çıkış maliyeti önemliyse standart SQL ve açık kaynak motorlar geçişi kolaylaştırır."]);
+ let cap=99;if(e.o2==="none"||e.m3==="no")cap=0;else if(e.o2==="part"||e.m2==="low")cap=1;
+ const def=poly.slice(cap);poly=poly.slice(0,cap);
+ if(def.length)n.push([6,"w",def.map(i=>C[i].n).join(", ")+" şimdilik ertelendi: işletme kapasitesi ya da bütçe ek depoya yetmiyor. Her yeni depo izleme, yedekleme ve yetkilendirme yükünü çoğaltır."]);
+ if(e.o2==="none"||e.o2==="part")n.push([5,"i","Ekibin işletme kapasitesi yoksa yönetilen servisi maliyetiyle birlikte değerlendirin."]);
+ const pe=e.o2==="none"?"mgd":e.m1||(e.o1==="cloud"?"mgd":"oss");
+ return{core,poly,def,n,why,cw,pe}}
+
+const $=document.getElementById("app");let st={q:"intro",a:{}};
+const P=s=>typeof s==="string"?s.split("|"):s;
+function eng(id,pe){const e=[...C[id].e].sort((x,y)=>(y[1]===pe)-(x[1]===pe));return `<div class="eng">${e.map(x=>`<span class="${x[1]===pe?"pf":""}">${x[0]}<em>${TAG[x[1]]}</em></span>`).join("")}</div>`}
+function stepper(c,done){return `<nav class="steps" aria-label="Kriterler">${CR.map((x,i)=>`<button data-c="${i+1}" ${i+1>c?"disabled":""} class="${i+1===c&&!done?"on":i+1<c||done?"done":""}"><i></i><span>${x[0]}</span></button>`).join("")}</nav>`}
+function live(e){const r=rec(e);const lg=r.n.slice(-3).reverse();
+ const M=e.sc==="in"?mapIn(r):null;
+ return `<aside class="card"><h3>Şu anki öneri</h3><p class="sm">Çekirdek depo${M?" (kurum içi)":""}</p><p class="core">${M?(M.core?M.core.it.n:"Uygun kayıt yok"):C[r.core].n}</p>${M?`<p class="sm">${C[r.core].n} ihtiyacı${M.core?" · uyum %"+M.core.f:""}</p>`:""}<p class="sm">Polyglot adayları</p><div class="chips">${r.poly.length?r.poly.map(i=>`<span class="chip">${C[i].n}</span>`).join(""):`<span class="chip m">yok</span>`}</div>${r.def.length?`<p class="sm">Ertelenenler</p><div class="chips">${r.def.map(i=>`<span class="chip m">${C[i].n}</span>`).join("")}</div>`:""}${lg.length?`<p class="sm">Karar günlüğü</p><ul class="log">${lg.map(m=>`<li>${m[2]}</li>`).join("")}</ul>`:""}</aside>`}
+function intro(){return `<div class="card"><h2>Doğru veritabanını nasıl seçersiniz?</h2><p class="hint">Marka yerine iş yüküne bakan altı kriteri sırayla, tek tek soracağım. Cevaplarınıza göre bazı sorular atlanır, bazıları ayrıntılanır. Sonunda çekirdek veritabanını, polyglot adaylarını ve ödeyeceğiniz takasları göreceksiniz.</p>
+<ol class="lst">${CR.map(x=>`<li><b>${x[0]}:</b> ${x[1]}</li>`).join("")}</ol><p class="sm">Kurum envanteri: ${inv.length} veritabanı. ${inv.length?"Sihirbazda yalnızca kurum içi veritabanlarından seçme seçeneği sunulacak.":"Kurumunuzda hazır veritabanları varsa önce envantere ekleyin; sihirbaz bunlardan öneri verebilir."}</p><div class="nav"><button class="btn" id="go">Sihirbazı başlat</button><button class="btn sec" data-inv="1">Kurum envanterini yönet</button></div></div>`}
+function step(){const{out,e}=vis(st.a);let q=out.find(x=>x.id===st.q);if(!q){q=out[0];st.q=q.id}
+ const same=out.filter(x=>x.c===q.c),i=same.indexOf(q)+1,multi=q.t==="m",cur=st.a[q.id];
+ const os=(typeof q.o==="function"?q.o(e):q.o).map(P);
+ return `${stepper(q.c)}<div class="grid"><div class="card"><p class="crit">${q.c?`Kriter ${q.c}/6 · ${CR[q.c-1][0]}`:"Başlangıç"} <span id="pc">· Soru ${i}/${same.length}</span></p>
+<h2>${q.q}</h2>${q.why?`<details><summary>Neden soruyoruz?</summary><p>${q.why}</p></details>`:""}
+<div class="opts" role="${multi?"group":"radiogroup"}">${os.map(o=>`<label class="opt"><input type="${multi?"checkbox":"radio"}" name="${q.id}" value="${o[0]}" ${(multi?(cur||[]).includes(o[0]):cur===o[0])?"checked":""}><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:""}</label>`).join("")}</div>
+<div class="nav"><button class="btn sec" id="bk">Geri</button><button class="btn" id="nx" ${!multi&&cur===undefined?"disabled":""}>Devam</button></div></div>${live(e)}</div>`}
+const pct=f=>`<span class="pc">%${f}</span>`;
+function bigIn(r,M){const k=M.core;
+ return `<p class="sm">Kapsam: yalnızca kurum içi veritabanları</p><div class="big"><p class="sm">Çekirdek depo (tek doğruluk kaynağı)</p><p class="core">${k?k.it.n:"Kurumda uygun kayıt yok"}</p></div><p class="sm">İdeal kategori: ${C[r.core].n}${k?" · "+lab(k.f).toLowerCase()+" (%"+k.f+")":""}</p>${!k||k.f<50?`<div class="nt w">Kurum envanterinizde ${C[r.core].n} ihtiyacını karşılayacak yeterli bir veritabanı yok. Yeni bir depo talep edin ya da zayıf eşleşmenin takaslarını kabul edin.</div>`:k.f<90?`<div class="nt w">Tam eşleşme yok; ${k.it.n}, ${C[r.core].n} ihtiyacını yaklaşık karşılıyor. Prototipte p95/p99 hedeflerinizi ölçerek doğrulayın.</div>`:""}`}
+function topIn(M){return M.cm.length?`<h3>Kurum içi en iyi eşleşmeler</h3>`+M.cm.slice(0,3).map((m,i)=>`<div class="mt ${i?"":"top"}"><span><b>${m.it.n}</b><small>${C[m.it.c].n}${m.it.x.length?" + "+m.it.x.map(x=>C[x].n).join(", "):""}${m.it.t?" · "+TAG[m.it.t]:""}${m.it.d?" · "+m.it.d:""} · ${lab(m.f)}</small></span>${pct(m.f)}</div>`).join(""):""}
+function polyIn(r,M){if(!r.poly.length)return `<p>Şimdilik tek depo yeterli görünüyor. Daha az depo, daha basit işletim demektir.</p>`;
+ return r.poly.map((p,i)=>{const w=M.rows[i],b=w.ms[0];
+ const t=w.same?`Çekirdek depo (${M.core.it.n}) bu ihtiyacı da yaklaşık karşılıyor (%${fit(M.core.it,p)}); ayrı depo gerekmeyebilir.`:b&&b.f>=50?`Önerilen: <b>${b.it.n}</b> (%${b.f}, ${lab(b.f).toLowerCase()}).`:`Kurumda uygun karşılık yok${b?"; en yakın "+b.it.n+" (%"+b.f+") zayıf kalıyor":""}. Yeni depo talep edin ya da ihtiyacı erteleyin.`;
+ return `<div class="pl"><h4>${C[p].n}</h4><p class="sm">${r.why[p]} Dikkat: ${C[p].t.toLowerCase()}.</p><p>${t}</p></div>`}).join("")}
+function result(){const{e}=vis(st.a),r=rec(e),c=C[r.core],M=e.sc==="in"?mapIn(r):null;
+ return `${stepper(6,1)}<div class="card res"><h2>Önerilen mimari</h2>${M?bigIn(r,M):`<div class="big"><p class="sm">Çekirdek depo (tek doğruluk kaynağı)</p><p class="core">${c.n}</p></div>`}
+<p>${r.cw.replace(/\.$/,"")}. Güçlü olduğu iş yükü: ${c.g.toLowerCase()}.</p>${M?topIn(M):eng(r.core,r.pe)}
+<div class="tk"><b>Takas:</b> ${c.g} kazanırsınız; ${c.t.toLowerCase()} kabul etmiş olursunuz.</div>
+<div class="rule">Altın kural: çekirdek veri tek kaynakta kalsın; diğer depolar ondan türetilsin.</div>
+<h3>Polyglot adayları</h3>${M?polyIn(r,M):r.poly.length?r.poly.map(i=>`<div class="pl"><h4>${C[i].n}</h4><p class="sm">${r.why[i]} Dikkat: ${C[i].t.toLowerCase()}.</p>${eng(i,r.pe)}</div>`).join("")+`<p class="sm">İkinci depoyu kanıt gelince ekleyin: erişim desenleri ayrışıyorsa, tek depo p99 hedefini tutturamıyorsa ve ekip işletme maliyetini karşılayabiliyorsa.</p>`:`<p>Şimdilik tek depo yeterli görünüyor. Daha az depo, daha basit işletim demektir.</p>`}
+${CR.map((x,i)=>{const ns=r.n.filter(m=>m[0]===i+1);return `<h3 class="cs"><span>${i+1}. ${x[0]}</span><button data-c="${i+1}">Cevapları düzenle</button></h3>${ns.length?ns.map(m=>`<div class="nt ${m[1]}">${m[2]}</div>`).join(""):`<p class="sm">Bu kriterde ek bir uyarı yok.</p>`}`}).join("")}
+<p class="sm" style="margin-top:22px">Gümüş kurşun yok: mesele en iyisini bulmak değil, hangi bedeli ödemeye razı olduğunuzu bilmektir.</p>
+<div class="nav" style="margin-top:16px"><button class="btn sec" id="cp">Özeti kopyala</button><button class="btn" id="go">Yeniden başla</button></div></div>`}
+function invScreen(){
+ const cats=ALL.map(k=>`<option value="${k}">${C[k].n}</option>`).join("");
+ return `<div class="card"><h2>Kurum envanteri</h2><p class="hint">Kurumunuzda hazır bulunan veritabanlarını ekleyin. Sihirbazda “Sadece kurum içi olanlardan seç” derseniz öneriler yalnızca bu listeden, en iyi eşleşmeye göre verilir. Liste bu tarayıcıda saklanır.</p>
+ ${inv.length?inv.map(it=>`<div class="ir"><span><b>${it.n}</b><small>${C[it.c].n}${it.x.length?" + "+it.x.map(x=>C[x].n).join(", "):""}${it.t?" · "+TAG[it.t]:""}${it.d?" · "+it.d:""}</small></span><button data-rm="${it.id}" aria-label="${it.n} kaydını sil">Sil</button></div>`).join(""):`<p class="sm">Henüz kayıt yok.</p>`}
+ <h3>Hızlı ekle</h3><div class="qa">${QUICK.map((q,i)=>`<button data-qa="${i}">${q[0]} (${C[q[1]].n})</button>`).join("")}</div>
+ <h3>Elle ekle</h3><div class="fm"><input id="fn" placeholder="Ad (ör. Merkez PostgreSQL)" aria-label="Ad"><select id="fc" aria-label="Kategori">${cats}</select><select id="ft" aria-label="Servis modeli"><option value="">Servis modeli belirtilmedi</option><option value="oss">Açık kaynak</option><option value="mgd">Yönetilen</option><option value="com">Ticari</option></select><input id="fd" placeholder="Not (ör. kapasite, bölge)" aria-label="Not"></div>
+ <details><summary>Ek yetenekler</summary><p>Motor birincil kategorisine ek olarak şunları da yapabiliyorsa işaretleyin (ör. PostgreSQL ve pgvector için Vektör).</p><div class="xc">${ALL.map(k=>`<label><input type="checkbox" class="xk" value="${k}"> ${C[k].n}</label>`).join("")}</div></details>
+ <p><button class="btn" id="add">Envantere ekle</button></p>
+ <details><summary>Dışa / içe aktar</summary><p>Listeyi JSON olarak kopyalayıp başka bir tarayıcıda yapıştırabilirsiniz.</p><textarea id="ex" aria-label="Envanter JSON">${JSON.stringify(inv)}</textarea><p><button class="btn sec" id="imp">İçe aktar</button> <span class="sm" id="msg"></span></p></details>
+ <div class="nav" style="margin-top:18px"><button class="btn sec" id="ib">Geri dön</button></div></div>`}
+function draw(k){$.innerHTML=st.q==="intro"?intro():st.q==="result"?result():st.q==="inv"?invScreen():step();document.getElementById("hi").textContent="Kurum envanteri ("+inv.length+")";if(!k)window.scrollTo(0,0)}
+function jump(c){const{out}=vis(st.a);const q=out.find(x=>x.c===c);if(q){st.q=q.id;draw()}}
+document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b||b.disabled)return;
+ const g=id=>document.getElementById(id);
+ if(b.id==="hi"||b.dataset.inv){if(st.q!=="inv")st.prev=st.q;st.q="inv";draw();return}
+ if(st.q==="inv"){
+  if(b.id==="ib"){st.q=st.prev||"intro";draw()}
+  else if(b.id==="add"){const n=clean(g("fn").value.trim());if(!n){g("fn").focus();return}inv.push(norm({n,c:g("fc").value,t:g("ft").value,d:g("fd").value,x:[...document.querySelectorAll(".xk:checked")].map(x=>x.value)}));sv();draw(1)}
+  else if(b.dataset.rm){inv=inv.filter(i=>String(i.id)!==b.dataset.rm);sv();draw(1)}
+  else if(b.dataset.qa!==undefined){const q=QUICK[+b.dataset.qa];inv.push(norm({n:q[0],c:q[1],t:q[2]}));sv();draw(1)}
+  else if(b.id==="imp"){try{const a=JSON.parse(g("ex").value);if(!Array.isArray(a))throw 0;inv=a.filter(i=>i&&i.n&&C[i.c]).map(norm);sv();draw(1)}catch(_){g("msg").textContent="Geçerli bir JSON listesi yapıştırın."}}
+  return}
+ const{out,e}=vis(st.a),i=out.findIndex(x=>x.id===st.q);
+ if(b.id==="go"){st={q:b.textContent[0]==="S"?out[0].id:"intro",a:b.textContent[0]==="S"?{}:{}};if(b.textContent[0]==="S")st.q=vis({}).out[0].id;draw()}
+ else if(b.id==="nx"){st.q=out[i+1]?out[i+1].id:"result";draw()}
+ else if(b.id==="bk"){st.q=i>0?out[i-1].id:"intro";draw()}
+ else if(b.dataset.c)jump(+b.dataset.c);
+ else if(b.id==="cp"){const r=rec(e),M=e.sc==="in"?mapIn(r):null,t="Çekirdek depo: "+(M?(M.core?M.core.it.n+" (kurum içi, uyum %"+M.core.f+"; ":"kurumda uygun kayıt yok (")+"ideal kategori: "+C[r.core].n:C[r.core].n+" ("+C[r.core].e.map(x=>x[0]).join(", "))+")\nPolyglot adayları: "+(r.poly.map(x=>C[x].n).join(", ")||"yok")+"\nTakas: "+C[r.core].t;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>b.textContent="Kopyalandı",()=>b.textContent="Kopyalanamadı")}});
+$.addEventListener("change",ev=>{const i=ev.target;if(!i.name)return;const a=st.a;
+ if(i.type==="radio")a[i.name]=i.value;else{const l=new Set(a[i.name]||[]);i.checked?l.add(i.value):l.delete(i.value);a[i.name]=[...l]}
+ const{out,e}=vis(a),q=out.find(x=>x.id===st.q),same=out.filter(x=>x.c===q.c);
+ document.querySelector("aside").outerHTML=live(e);document.getElementById("nx").disabled=false;
+ document.getElementById("pc").textContent="· Soru "+(same.indexOf(q)+1)+"/"+same.length});
+document.getElementById("th").onclick=()=>{const r=document.documentElement,d=matchMedia("(prefers-color-scheme: dark)").matches,cur=r.dataset.theme||(d?"dark":"light");r.dataset.theme=cur==="dark"?"light":"dark"};
+draw();
+</script>
+</body>
+</html>
